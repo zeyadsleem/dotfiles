@@ -31,6 +31,7 @@ shows agent state in the bar.
 | Power menu | `Mod+Shift+E` |
 | Notifications | `Mod+Shift+N` (control center, notifications tab) |
 | Clipboard history | `Mod+C` |
+| Pomodoro timer | click the brain icon in the bar (right click starts/pauses) |
 | Window switcher | hold `Alt+Tab` (reverse: `Alt+Shift+Tab`) |
 | Terminal sessions | `herdr`, or `hs` / `hc` for the shell/code sessions |
 
@@ -166,6 +167,21 @@ from the Niri session) and the `niri` + `ps` tools.
 
 `install.sh` runs `herdr integration install opencode` once. Those files land
 in `~/.config/opencode` (a separate repo) and are runtime state, not dotfiles.
+
+## Pomodoro timer
+
+The bar carries **Pomodoro Heatmap** (`adam-gassem/pomodoro-heatmap`): a brain
+icon with the live countdown, plus a panel with a focus heatmap, streaks and
+stats. Settings live in `config.toml` under
+`[plugin_settings."adam-gassem/pomodoro-heatmap"]` — 25/5/15 with four rounds,
+breaks auto-start, focus sessions wait for a click, soft-chime + notification,
+120-minute daily goal.
+
+- Left click: panel; right click: start/pause; middle click: skip; scroll: ±1 min.
+- Script it with `noctalia msg plugin adam-gassem/pomodoro-heatmap:engine all <event>`
+  (`start`, `pause`, `toggle`, `skip`, `finish`, `reset`, `stop`).
+- On a fresh machine install it from **Settings → Plugins → Pomodoro Heatmap**.
+  The plugin itself is runtime state under `~/.local/state/noctalia/plugins`.
 
 ## Shell AI helpers
 

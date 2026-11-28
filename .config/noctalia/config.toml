@@ -311,7 +311,7 @@ show_on_workspace_switch = true
 reserve_space = true
 capsule = false
 start = ["launcher", "wallpaper", "workspaces"]
-center = ["clock"]
+center = ["pomodoro-heatmap", "clock"]
 end = [
   "privacy",
   "tray",
@@ -345,7 +345,7 @@ enabled = false
 enabled = false
 
 [plugins]
-enabled = ["hy4ri/herdr", "noctalia/wallhaven"]
+enabled = ["hy4ri/herdr", "noctalia/wallhaven", "adam-gassem/pomodoro-heatmap"]
 auto_update = "none"
 
 [widget."hy4ri/herdr:bar"]
@@ -437,3 +437,25 @@ right = "panel-toggle noctalia/wallhaven:browser"
 
 [widget.notifications]
 hide_when_no_unread = false
+
+[widget.pomodoro-heatmap]
+type = "adam-gassem/pomodoro-heatmap:widget"
+show-idle-count = true
+show-progress = true
+
+# Pomodoro Heatmap: classic 25/5/15 cycle, four rounds per cycle, breaks start
+# on their own while the next focus session waits for a click.
+[plugin_settings."adam-gassem/pomodoro-heatmap"]
+work-minutes = 25
+short-break-minutes = 5
+long-break-minutes = 15
+rounds = 4
+breaks-enabled = true
+auto-start-breaks = true
+auto-start-work = false
+daily-goal-minutes = 120
+log-partial = true
+notify = true
+focus-end-sound = "soft-chime"
+break-end-sound = "soft-chime"
+sound-volume = 60
