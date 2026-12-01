@@ -1,0 +1,28 @@
+# systemd units enabled on this machine.
+# Format: <system|user> <unit>
+# Applied by bootstrap.sh with `systemctl [--user] enable --now`.
+# Units a package enables by itself are listed anyway: the operation is a no-op.
+
+# Login and session
+system greetd.service
+system seatd.service
+
+# Networking
+system NetworkManager.service
+system firewalld.service
+system avahi-daemon.service
+system warp-svc.service
+
+# Hardware and power
+system power-profiles-daemon.service
+system vnstat.service
+system fstrim.timer
+
+# Containers
+system waydroid-container.service
+
+# VPN client
+system proton.VPN.service
+
+# ydotool's daemon is per-user, not system-wide
+user ydotool.service

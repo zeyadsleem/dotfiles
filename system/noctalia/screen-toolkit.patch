@@ -1,0 +1,27 @@
+--- a/plugin.toml
++++ b/plugin.toml
+@@ -51,7 +51,7 @@
+ [[panel]]
+ id = "panel"
+ entry = "panel.luau"
+-width = 380
++width = 520
+ height = "content"
+ max_height = 3000
+ placement = "floating"
+--- a/panel.luau
++++ b/panel.luau
+@@ -226,10 +226,10 @@
+   return ui.column({
+     key = "tile-" .. t.action, flexGrow = 1, gap = 2, align = "center", paddingV = 4, radius = 8,
+   }, {
+-    ui.column({ width = 30, height = 30, radius = 9, fill = isFocused and "primary/0.2" or "on_primary", border = isFocused and "primary" or "on_primary", borderWidth = 1, align = "center", justify = "center", onClick = clickFn, onHover = hoverFn }, {
+-      ui.glyph({ name = t.glyph, size = 16, color = color }),
++    ui.column({ width = 44, height = 44, radius = 14, fill = isFocused and "primary/0.2" or "on_primary", border = isFocused and "primary" or "on_primary", borderWidth = 1, align = "center", justify = "center", onClick = clickFn, onHover = hoverFn }, {
++      ui.glyph({ name = t.glyph, size = 24, color = color }),
+     }),
+-    ui.label({ text = tr(t.label_key), maxWidth = 100, maxLines = 1, textAlign = "center", fontSize = 11, color = color, onClick = clickFn, onHover = hoverFn }),
++    ui.label({ text = tr(t.label_key), maxWidth = 120, maxLines = 1, textAlign = "center", fontSize = 12, color = color, onClick = clickFn, onHover = hoverFn }),
+   })
+ end
+ 

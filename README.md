@@ -47,10 +47,11 @@ wlroots compositor and draws the login screen. Niri starts only after
 authentication, so there is no unlocked window at boot.
 
 - `/etc/greetd/config.toml` sets `command = "/usr/bin/noctalia-greeter-session"`
-  and `user = "greeter"`.
+  and `user = "greeter"`. It is tracked in `system/etc/`.
 - The unit is pinned to that file with a drop-in
   (`/etc/systemd/system/greetd.service.d/10-config.conf` →
-  `ExecStart=/usr/bin/greetd -c /etc/greetd/config.toml`). Without it this
+  `ExecStart=/usr/bin/greetd -c /etc/greetd/config.toml`), also tracked in
+  `system/etc/`. Without it this
   machine's greetd read the stale `/etc/greetd/greetd.conf` (which launched
   `sway`), so the greeter exited and the boot ended on a black screen.
 - Exactly one display manager: `sddm.service` disabled, `greetd.service` enabled.
@@ -70,6 +71,13 @@ sudo systemctl enable --now sddm
 ~/dotfiles
 ├── flake.nix            # root flake — inputs + homeConfigurations."zeyad"
 ├── flake.lock
+├── install.sh           # dotfiles + Home Manager only
+├── bootstrap.sh         # fresh machine: packages, /etc, services, then install.sh
+├── system/              # everything Home Manager cannot own
+│   ├── pkglist.txt      # the explicit pacman set (pacman -Qeq)
+│   ├── services.txt     # systemd units to enable
+│   ├── etc/             # /etc files that are not distro defaults
+│   └── noctalia/        # screen-toolkit panel patch + apply script
 ├── .envrc               # `use flake` for direnv
 ├── nix/
 │   ├── home.nix         # imports the modules below
@@ -100,6 +108,35 @@ or:
 
 Each switch creates a **generation** you can roll back to.
 
+## Fresh machine
+
+`install.sh` restores the dots and the user-level packages; it knows nothing
+about the 269 pacman packages, `/etc`, or systemd units. `bootstrap.sh` covers
+those, in order, and is idempotent:
+
+```bash
+# 1. Arch or EndeavourOS, with the endeavouros + warpdotdev repos in pacman.conf
+# 2. Nix (Determinate installer):
+curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | sh -s -- install
+# 3. everything else:
+~/dotfiles/bootstrap.sh
+```
+
+What each step does:
+
+1. `pacman -T` against `system/pkglist.txt`, then installs only what is
+   missing (`--needed`, so re-runs are no-ops). A batch failure is retried
+   package by package so one unavailable package cannot abort the run.
+2. Copies `system/etc/*` into `/etc` — only files that differ from the
+   destination (`cmp -s`), so local edits are never silently clobbered.
+3. `systemctl enable --now` every unit in `system/services.txt`, system and
+   user scope.
+4. Runs `install.sh` (Nix + Home Manager + zsh plugins + Herdr integration).
+5. Applies the Screen Toolkit panel patch to Noctalia's materialized plugin.
+
+See `system/README.md` for what is deliberately not covered (runtime state,
+keys, browser profiles, the EndeavourOS mirrorlist bootstrap).
+
 ## Three-layer model
 
 1. **Level 1 — fully Nix**: CLI tools in `home.packages` (`git`, `neovim`,
@@ -108,6 +145,7 @@ Each switch creates a **generation** you can roll back to.
 2. **Level 2 — config only**: the *configs* for Niri, Noctalia, kanshi,
    gtk-3.0 and the apps are managed by Home Manager, but the **binaries stay
    from pacman** (safer for fast-moving/GPU-tied software like the compositor).
+   The pacman set itself is tracked in `system/pkglist.txt`.
 3. **Level 3 — untouched**: kernel/GPU drivers/systemd stay system-managed;
    zsh/fzf stay on pacman because `~/.zshrc` sources `/usr/share/...` paths
    that a Nix-provided binary would break. Powerlevel10k is cloned to
