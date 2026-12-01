@@ -126,7 +126,7 @@ There are three deliberately separate paths:
    deliberate: Noctalia writes generated theme files at runtime (GTK CSS, Kitty
    palette, palettes under `~/.config/noctalia/`), so the targets must not be
    frozen read-only into the store. Directories that hold runtime state (niri,
-   noctalia, Thunar, herdr, konsole) are linked per-file; clean directories
+   noctalia, herdr, konsole) are linked per-file; clean directories
    (nvim, yazi, kitty, kanshi, ripgrep) are linked whole.
 2. **`install.sh` bootstrap links.** Two paths are not Home Manager's: the whole
    `~/.local/bin` directory (so every script in the repo is on `PATH`) and the

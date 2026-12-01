@@ -217,7 +217,8 @@ binds {
 
     Mod+Escape { toggle-keyboard-shortcuts-inhibit; }
 
-    Mod+Shift+P { spawn "thunar"; }
+    Mod+P { spawn "noctalia" "msg" "panel-toggle" "alexander/screen-toolkit:panel"; }
+    Mod+Shift+P { spawn "luciole"; }
     Mod+Return { spawn "konsole"; }
     Mod+Shift+Return { spawn "kitty"; }
     Mod+S { spawn "noctalia" "msg" "panel-toggle" "control-center"; }
@@ -280,7 +281,7 @@ window-rule {
     open-floating true
 }
 window-rule {
-    match app-id="thunar"
+    match app-id="dev.noctalia.luciole"
     open-floating true
     default-column-width { fixed 800; }
     default-window-height { fixed 600; }
@@ -292,7 +293,6 @@ window-rule {
 
 spawn-at-startup "kanshi"
 spawn-at-startup "noctalia"
-spawn-at-startup "nm-applet" "--indicator"
 
 spawn-sh-at-startup "gnome-keyring-daemon --start --components=secrets,ssh"
 spawn-sh-at-startup "$HOME/.local/bin/headset-popup-daemon"

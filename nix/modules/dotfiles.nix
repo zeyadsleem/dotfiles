@@ -59,19 +59,10 @@
     };
 
     # --- Apps (config managed, binaries stay pacman) ---
-    # Thunar/fastfetch/swappy/lazygit are REAL DIRs on disk; link per-file (stow-equivalent)
+    # fastfetch/lazygit are REAL DIRs on disk; link per-file (stow-equivalent)
     # so any runtime-created content in those dirs is never orphaned.
-    ".config/Thunar/accels.scm" = {
-      source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/.config/Thunar/accels.scm";
-    };
-    ".config/Thunar/uca.xml" = {
-      source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/.config/Thunar/uca.xml";
-    };
     ".config/fastfetch/config.jsonc" = {
       source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/.config/fastfetch/config.jsonc";
-    };
-    ".config/swappy/config" = {
-      source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/.config/swappy/config";
     };
     ".config/lazygit/config.yml" = {
       source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/.config/lazygit/config.yml";

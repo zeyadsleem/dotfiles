@@ -333,6 +333,8 @@ end = [
   "separator",
   "battery",
   "separator",
+  "alexander/screen-toolkit:widget",
+  "separator",
   "session",
   "separator",
   "hy4ri/herdr:bar",
@@ -345,7 +347,12 @@ enabled = false
 enabled = false
 
 [plugins]
-enabled = ["hy4ri/herdr", "noctalia/wallhaven", "adam-gassem/pomodoro-heatmap"]
+enabled = [
+  "hy4ri/herdr",
+  "noctalia/wallhaven",
+  "adam-gassem/pomodoro-heatmap",
+  "alexander/screen-toolkit",
+]
 auto_update = "none"
 
 [widget."hy4ri/herdr:bar"]

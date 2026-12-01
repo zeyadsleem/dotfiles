@@ -24,5 +24,11 @@
     mypy
     traceroute
     yq-go
+
+    # Screen Toolkit (Noctalia plugin): OCR with English + Arabic, recording,
+    # and the "trans" helper for translation of OCR results.
+    (tesseract.override { enableLanguages = [ "eng" "ara" ]; })
+    wl-screenrec
+    translate-shell
   ];
 }

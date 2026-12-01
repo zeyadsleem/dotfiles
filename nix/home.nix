@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, luciole, pkgs, ... }:
 
 {
   # Single source of truth for the repo location: derived from the configured
@@ -12,6 +12,7 @@
   };
 
   imports = [
+    luciole.homeModules.default
     ./modules/packages.nix
     ./modules/git.nix
     ./modules/zsh.nix
@@ -22,4 +23,20 @@
   ];
 
   programs.home-manager.enable = true;
+
+  # Upstream links libglvnd without shipping an EGL vendor config, so on a
+  # non-NixOS host the loader finds no driver ("eglGetDisplay failed") and the
+  # window never appears. Point it at mesa's vendor file explicitly.
+  programs.luciole = {
+    enable = true;
+    package =
+      luciole.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs
+        (old: {
+          buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.mesa ];
+          postFixup = (old.postFixup or "") + ''
+            wrapProgram "$out/bin/luciole" \
+              --set __EGL_VENDOR_LIBRARY_FILENAMES "${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json"
+          '';
+        });
+  };
 }
