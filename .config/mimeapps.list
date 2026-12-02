@@ -30,6 +30,8 @@ image/gif=org.gnome.Loupe.desktop
 image/webp=org.gnome.Loupe.desktop
 inode/directory=dev.noctalia.luciole.desktop
 application/toml=org.x.editor.desktop
+x-scheme-handler/tonsite=org.telegram.desktop.desktop
+x-scheme-handler/ton=org.telegram.desktop.desktop
 
 [Added Associations]
 x-scheme-handler/http=helium.desktop;
@@ -51,3 +53,5 @@ image/vnd.microsoft.icon=org.gnome.Loupe.desktop;
 image/gif=org.gnome.Loupe.desktop;
 image/webp=org.gnome.Loupe.desktop;
 application/toml=org.x.editor.desktop;
+x-scheme-handler/tonsite=org.telegram.desktop.desktop;
+x-scheme-handler/ton=org.telegram.desktop.desktop;
