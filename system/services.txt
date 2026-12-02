@@ -19,6 +19,7 @@ system vnstat.service
 system fstrim.timer
 system thermald.service
 system disable-pbtn-wake.service
+system s2idle-sleep.service
 
 # Containers
 system waydroid-container.service

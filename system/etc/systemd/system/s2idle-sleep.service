@@ -1,0 +1,13 @@
+[Unit]
+Description=Use s2idle as the suspend mode
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# This laptop reports no battery, and without one its firmware leaves S3 within
+# seconds: deep suspend resumes on its own with no wakeup source. s2idle stays
+# asleep, so make it the default at every boot.
+ExecStart=/usr/bin/bash -c 'grep -q "\[s2idle\]" /sys/power/mem_sleep || echo s2idle > /sys/power/mem_sleep'
+
+[Install]
+WantedBy=multi-user.target

@@ -30,8 +30,10 @@ result without a Python runtime, an inventory, or a YAML layer.
 - **System config.** `/etc/greetd/config.toml` (the `noctalia-greeter-session`
   login), `/etc/systemd/zram-generator.conf` (zram = ram/2, zstd),
   `/etc/systemd/system/disable-pbtn-wake.service` (the power button must not
-  wake this laptop from suspend), and `/etc/pacman.conf` (the `endeavouros`
-  and `warpdotdev` repositories).
+  wake this laptop from suspend), `/etc/systemd/system/s2idle-sleep.service`
+  (s2idle instead of S3: with no battery fitted the firmware leaves S3 on its
+  own within seconds), and `/etc/pacman.conf` (the `endeavouros` and
+  `warpdotdev` repositories).
 - **Services.** `services.txt`, including the user-level `ydotool.service`.
 - **User config and CLI tools.** `../install.sh` + Home Manager, including
   `luciole` and its EGL fix from the flake.
