@@ -28,12 +28,15 @@ result without a Python runtime, an inventory, or a YAML layer.
   the explicitly installed set — not the 848 dependency packages, which pacman
   resolves on its own.
 - **System config.** `/etc/greetd/config.toml` (the `noctalia-greeter-session`
-  login), `/etc/systemd/zram-generator.conf` (zram = ram/2, zstd), and
-  `/etc/pacman.conf` (the `endeavouros` and `warpdotdev` repositories).
+  login), `/etc/systemd/zram-generator.conf` (zram = ram/2, zstd),
+  `/etc/systemd/system/disable-pbtn-wake.service` (the power button must not
+  wake this laptop from suspend), and `/etc/pacman.conf` (the `endeavouros`
+  and `warpdotdev` repositories).
 - **Services.** `services.txt`, including the user-level `ydotool.service`.
 - **User config and CLI tools.** `../install.sh` + Home Manager, including
   `luciole` and its EGL fix from the flake.
-- **Shell plugins.** `install.sh` clones the zsh plugins and powerlevel10k.
+- **Shell plugins.** The zsh plugins and powerlevel10k are Home Manager
+  symlinks into the Nix store, pinned by `flake.lock`.
 - **The screen-toolkit panel size.** Via the patch script.
 
 ## What is not covered
