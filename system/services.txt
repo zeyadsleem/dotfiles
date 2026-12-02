@@ -17,6 +17,8 @@ system warp-svc.service
 system power-profiles-daemon.service
 system vnstat.service
 system fstrim.timer
+system thermald.service
+system disable-pbtn-wake.service
 
 # Containers
 system waydroid-container.service

@@ -1,0 +1,14 @@
+[Unit]
+Description=Disable power-button wakeup from suspend
+ConditionPathExists=/proc/acpi/wakeup
+After=multi-user.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Self-contained on purpose: no repo path in a system unit, so this keeps
+# working no matter where the dotfiles live.
+ExecStart=/usr/bin/bash -c 'if grep -q "PBTN.*enabled" /proc/acpi/wakeup; then echo PBTN > /proc/acpi/wakeup; fi'
+
+[Install]
+WantedBy=multi-user.target

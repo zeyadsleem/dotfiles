@@ -27,9 +27,16 @@ if ! command -v nix >/dev/null && [ ! -x /nix/var/nix/profiles/default/bin/nix ]
 then re-run $0"
 fi
 
-# One sudo prompt for the whole run. SUDO_ASKPASS makes this work without a TTY.
+# One sudo prompt for the whole run. With SUDO_ASKPASS set (a GUI askpass such
+# as Zenity) `-A` lets the run work without a TTY; otherwise sudo asks normally.
+if [ -n "${SUDO_ASKPASS:-}" ]; then
+  SUDO=(sudo -A)
+else
+  SUDO=(sudo)
+fi
+
 log "requesting sudo"
-sudo -v || die "sudo is required"
+"${SUDO[@]}" -v || die "sudo is required"
 
 # 1. pacman packages ---------------------------------------------------------
 log "checking packages from system/pkglist.txt"
@@ -40,13 +47,13 @@ if [ ${#missing[@]} -eq 0 ]; then
   echo "all ${#wanted[@]} packages already installed"
 else
   echo "installing ${#missing[@]} of ${#wanted[@]} packages"
-  if ! sudo pacman -S --needed --noconfirm "${missing[@]}"; then
+  if ! "${SUDO[@]}" pacman -S --needed --noconfirm "${missing[@]}"; then
     # A batch failure is usually one unavailable package (an extra repo that is
     # not configured yet). Retry one by one so the rest still lands.
     warn "batch install failed; retrying package by package"
     failed=()
     for pkg in "${missing[@]}"; do
-      sudo pacman -S --needed --noconfirm "$pkg" >/dev/null 2>&1 || failed+=("$pkg")
+      "${SUDO[@]}" pacman -S --needed --noconfirm "$pkg" >/dev/null 2>&1 || failed+=("$pkg")
     done
     if [ ${#failed[@]} -gt 0 ]; then
       warn "could not install: ${failed[*]}"
@@ -63,8 +70,12 @@ while IFS= read -r -d '' src; do
     continue
   fi
   echo "  /etc/$rel"
-  sudo install -Dm644 "$src" "/etc/$rel"
+  "${SUDO[@]}" install -Dm644 "$src" "/etc/$rel"
 done < <(find system/etc -type f -print0 | sort -z)
+
+# systemd caches unit files; without this a unit that was just installed (or was
+# a dangling link) is still read from the old cache during the step below.
+"${SUDO[@]}" systemctl daemon-reload
 
 # 3. services ----------------------------------------------------------------
 log "enabling services"
