@@ -284,12 +284,12 @@ sunrise = "06:00"
 [idle.behavior.lock]
 timeout = 600
 action = "lock"
-enabled = false
+enabled = true
 
 [idle.behavior.screen-off]
 timeout = 660
 action = "screen_off"
-enabled = false
+enabled = true
 
 [bar]
 order = ["main"]
