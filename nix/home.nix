@@ -15,6 +15,7 @@
     luciole.homeModules.default
     ./modules/packages.nix
     ./modules/git.nix
+    ./modules/direnv.nix
     ./modules/zsh.nix
     ./modules/kitty.nix
     ./modules/konsole.nix
@@ -23,6 +24,14 @@
   ];
 
   programs.home-manager.enable = true;
+
+  # man-db and shared-mime-info come from pacman. Home Manager also installs
+  # its own copies into home.packages, and those shadowed /usr/bin. Drop the
+  # binaries only: Home Manager still links the man pages of the Nix packages
+  # into the profile, which .zshrc puts on MANPATH, and pacman's shared-mime-info
+  # already maintains the MIME database.
+  programs.man.package = null;
+  xdg.mime.enable = false;
 
   # Upstream links libglvnd without shipping an EGL vendor config, so on a
   # non-NixOS host the loader finds no driver ("eglGetDisplay failed") and the

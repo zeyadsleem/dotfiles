@@ -8,7 +8,6 @@
 base
 base-devel
 bash-completion
-carapace-bin
 diffutils
 dmidecode
 dos2unix
@@ -131,6 +130,7 @@ mesa-utils
 power-profiles-daemon
 rtkit
 sof-firmware
+thermald
 upower
 vulkan-intel
 

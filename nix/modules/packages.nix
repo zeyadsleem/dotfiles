@@ -1,17 +1,17 @@
 { pkgs, ... }:
 {
+  # Only tools that are NOT already installed by pacman. Anything present in
+  # system/pkglist.txt stays on pacman: a second copy in the Nix profile would
+  # just shadow it in PATH (both binaries would be installed and one dead).
   home.packages = with pkgs; [
-    git
     neovim
     nil
     nixfmt
     statix
-    ripgrep
     fd
     zoxide
     eza
     bat
-    libnotify
     lazygit
     delta
     jq
@@ -19,7 +19,7 @@
     btop
     tree
     unzip
-    ffmpeg
+    ncdu
     yt-dlp
     mypy
     traceroute
