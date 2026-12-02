@@ -34,6 +34,9 @@ export EDITOR=nvim
 export VISUAL=nvim
 export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 export MANROFFOPT=-c
+# man-db comes from pacman; its man pages for Nix-only tools live in the Home
+# Manager profile. The empty trailing element keeps man-db's default path.
+export MANPATH="$HOME/.nix-profile/share/man:"
 
 # PATH (deduped). Keep user/tool bins early; append tool-specific paths once.
 typeset -U path PATH
@@ -58,15 +61,16 @@ export PATH
 
 # ------------------------------------------------------------------------------
 # Plugins (manual sourcing for fast startup; no Zinit loader overhead)
-# Refresh with `zsh-plugins-update`.
+# The plugin directories and ~/powerlevel10k are Home Manager symlinks into
+# the Nix store, pinned by flake.lock. Update them with `nix flake update` and
+# then ~/dotfiles/install.sh.
 # ------------------------------------------------------------------------------
 ZSH_PLUGIN_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/zinit/plugins"
-zsh-plugins-update() {
-  local plugin
-  for plugin in Aloxaf---fzf-tab zsh-users---zsh-autosuggestions zdharma-continuum---fast-syntax-highlighting; do
-    git -C "$ZSH_PLUGIN_DIR/$plugin" pull --ff-only
-  done
-}
+
+# direnv: per-directory environments (this repo's .envrc uses `use flake`)
+if command -v direnv >/dev/null 2>&1; then
+  eval "$(direnv hook zsh)"
+fi
 
 # ------------------------------------------------------------------------------
 # History

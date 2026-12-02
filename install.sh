@@ -30,6 +30,14 @@ for desktop in "$DOTFILES"/.local/share/applications/*.desktop; do
   ln -sfn "$desktop" "$HOME/.local/share/applications/${desktop##*/}"
 done
 
+# The loop above only adds; drop links whose repo file no longer exists.
+for link in "$HOME/.local/share/applications"/*.desktop; do
+  [ -L "$link" ] || continue
+  case "$(readlink "$link")" in
+  "$DOTFILES"/*) [ -e "$link" ] || rm -v "$link" ;;
+  esac
+done
+
 # 3. Activate home-manager with the CLI pinned by flake.lock (not master).
 echo "==> activating home-manager..."
 cd "$DOTFILES"
@@ -52,30 +60,11 @@ else
   echo "  all key tools found."
 fi
 
-# 5. zsh plugins (sourced directly at startup; zinit's layout is reused)
-ZSH_PLUGIN_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/zinit/plugins"
-for plugin in \
-  'Aloxaf---fzf-tab https://github.com/Aloxaf/fzf-tab.git' \
-  'zsh-users---zsh-autosuggestions https://github.com/zsh-users/zsh-autosuggestions.git' \
-  'zdharma-continuum---fast-syntax-highlighting https://github.com/zdharma-continuum/fast-syntax-highlighting.git'
-do
-  dir=${plugin%% *}
-  url=${plugin#* }
-  if [ ! -d "$ZSH_PLUGIN_DIR/$dir" ]; then
-    echo "==> installing zsh plugin: $dir..."
-    mkdir -p "$ZSH_PLUGIN_DIR"
-    git clone "$url" "$ZSH_PLUGIN_DIR/$dir"
-  fi
-done
+# 5. zsh plugins and powerlevel10k are Home Manager symlinks into the Nix
+#    store (see nix/modules/zsh.nix), pinned by flake.lock. Nothing to clone;
+#    `nix flake update` + `install.sh` moves them forward.
 
-# 6. powerlevel10k
-P10K_DIR="$HOME/powerlevel10k"
-if [ ! -d "$P10K_DIR" ]; then
-  echo "==> installing powerlevel10k..."
-  git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "$P10K_DIR"
-fi
-
-# 7. OpenCode integration for Herdr (runtime files live in ~/.config/opencode)
+# 6. OpenCode integration for Herdr (runtime files live in ~/.config/opencode)
 if command -v herdr &>/dev/null; then
   echo "==> installing Herdr OpenCode integration..."
   herdr integration install opencode || true
