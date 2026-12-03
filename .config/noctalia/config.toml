@@ -227,6 +227,112 @@ blur_intensity = 0.5
 tint_intensity = 0.3
 lock_before_suspend = true
 
+# Lockscreen widgets are a separate layout from the bar/desktop. A clock only
+# appears on the lock screen (and after suspend, since that locks first) when a
+# clock widget is placed here. Kept declarative so it survives reinstall.
+[lockscreen_widgets]
+enabled = true
+schema_version = 2
+widget_order = [
+  "clock-hdmi",
+  "lockscreen-login-box@HDMI-A-1",
+  "clock-edp",
+  "lockscreen-login-box@eDP-1",
+]
+
+[lockscreen_widgets.grid]
+cell_size = 16
+major_interval = 4
+visible = true
+
+[lockscreen_widgets.widget.clock-hdmi]
+type = "clock"
+output = "HDMI-A-1"
+cx = 640.0
+cy = 280.0
+box_width = 360.0
+box_height = 110.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.clock-hdmi.settings]
+clock_style = "digital"
+format = "{:%I:%M %p}"
+color = "on_surface"
+center_text = true
+show_seconds = false
+
+[lockscreen_widgets.widget.clock-edp]
+type = "clock"
+output = "eDP-1"
+cx = 683.0
+cy = 360.0
+box_width = 360.0
+box_height = 110.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.clock-edp.settings]
+clock_style = "digital"
+format = "{:%I:%M %p}"
+color = "on_surface"
+center_text = true
+show_seconds = false
+
+[lockscreen_widgets.widget."lockscreen-login-box@HDMI-A-1"]
+type = "login_box"
+output = "HDMI-A-1"
+cx = 640.0
+cy = 512.0
+box_width = 810.0
+box_height = 196.0
+placement_width = 1280.0
+placement_height = 1024.0
+rotation = 0.0
+
+[lockscreen_widgets.widget."lockscreen-login-box@HDMI-A-1".settings]
+layout = "regular"
+show_session_buttons = true
+show_media = true
+show_weather = true
+show_unlock_hint = true
+show_caps_lock = true
+show_keyboard_layout = true
+show_login_button = true
+show_password_reveal = true
+background_color = "surface_container"
+background_opacity = 0.88
+background_radius = 12.0
+input_opacity = 1.0
+input_radius = 6.0
+center_password_text = false
+
+[lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
+type = "login_box"
+output = "eDP-1"
+cx = 683.0
+cy = 586.0
+box_width = 810.0
+box_height = 196.0
+placement_width = 1366.0
+placement_height = 768.0
+rotation = 0.0
+
+[lockscreen_widgets.widget."lockscreen-login-box@eDP-1".settings]
+layout = "regular"
+show_session_buttons = true
+show_media = true
+show_weather = true
+show_unlock_hint = true
+show_caps_lock = true
+show_keyboard_layout = true
+show_login_button = true
+show_password_reveal = true
+background_color = "surface_container"
+background_opacity = 0.88
+background_radius = 12.0
+input_opacity = 1.0
+input_radius = 6.0
+center_password_text = false
+
 [system.monitor]
 enabled = true
 cpu_poll_seconds = 2.0
