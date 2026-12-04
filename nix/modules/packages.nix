@@ -30,5 +30,9 @@
     (tesseract.override { enableLanguages = [ "eng" "ara" ]; })
     wl-screenrec
     translate-shell
+
+    # Voice input for OpenCode (opencode-voice): sox captures from
+    # PipeWire/PulseAudio and writes the WAV the plugin sends to Groq STT.
+    sox
   ];
 }

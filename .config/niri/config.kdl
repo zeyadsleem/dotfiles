@@ -214,6 +214,10 @@ binds {
     Mod+V       { toggle-window-floating; }
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
 
+    // Voice dictation: first press starts recording, second stops and types
+    // the transcript into the focused window. Config: ~/.config/voice-dictate/env
+    Mod+Alt+V   { spawn "/home/zeyad/.local/bin/voice-dictate"; }
+
     Mod+W { toggle-column-tabbed-display; }
 
     Mod+Shift+E { spawn "noctalia" "msg" "panel-toggle" "session"; }

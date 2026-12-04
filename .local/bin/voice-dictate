@@ -1,0 +1,252 @@
+#!/usr/bin/env bash
+# voice-dictate — toggle mic recording, transcribe with Groq Whisper,
+# then type the transcript into the focused window (Wayland / wtype).
+#
+# Press once to start recording, press again to stop and transcribe.
+# Config: ~/.config/voice-dictate/env
+
+set -euo pipefail
+
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/voice-dictate"
+ENV_FILE="$CONFIG_DIR/env"
+STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}/voice-dictate"
+PID_FILE="$STATE_DIR/record.pid"
+WAV_FILE="$STATE_DIR/recording.wav"
+RESP_FILE="$STATE_DIR/response.json"
+LOCK_FILE="$STATE_DIR/lock"
+LOG_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/voice-dictate/voice-dictate.log"
+
+mkdir -p "$STATE_DIR" "$(dirname "$LOG_FILE")"
+
+if [ -f "$ENV_FILE" ]; then
+  # shellcheck source=/dev/null
+  . "$ENV_FILE"
+fi
+
+GROQ_API_KEY="${GROQ_API_KEY:-}"
+GROQ_BASE_URL="${GROQ_BASE_URL:-https://api.groq.com/openai/v1}"
+VOICE_MODEL="${VOICE_MODEL:-whisper-large-v3-turbo}"
+VOICE_LANG="${VOICE_LANG:-auto}"
+VOICE_PROMPT="${VOICE_PROMPT:-}"
+VOICE_DELIVERY="${VOICE_DELIVERY:-type}" # type | clipboard | paste
+VOICE_KEY_DELAY="${VOICE_KEY_DELAY:-2}"
+VOICE_SILENCE_DB="${VOICE_SILENCE_DB:--32}"
+VOICE_MIN_SPEECH="${VOICE_MIN_SPEECH:-0.4}"
+
+log() { printf '%s %s\n' "$(date '+%F %T')" "$*" >>"$LOG_FILE"; }
+
+notify() {
+  local summary="$1" body="${2:-}" timeout="${3:-2500}"
+  log "notify: $summary${body:+ | $body}"
+  notify-send -a "Voice Dictate" -t "$timeout" "$summary" "$body" >/dev/null 2>&1 || true
+}
+
+die() {
+  notify "$1" "${2:-}"
+  exit 1
+}
+
+# One instance at a time: a second press while transcribing is ignored.
+exec 9>"$LOCK_FILE"
+if ! flock -n 9; then
+  exit 0
+fi
+
+if [ -z "$GROQ_API_KEY" ]; then
+  die "محتاج مفتاح Groq" "حط GROQ_API_KEY في $ENV_FILE"
+fi
+
+is_recording() {
+  local pid
+  pid=$(cat "$PID_FILE" 2>/dev/null) || return 1
+  [ -n "$pid" ] || return 1
+  [ -r "/proc/$pid/cmdline" ] || return 1
+  tr '\0' ' ' <"/proc/$pid/cmdline" | grep -qF -- "$WAV_FILE"
+}
+
+start_recording() {
+  rm -f "$WAV_FILE" "$RESP_FILE"
+
+  # 9>&- keeps the recorder from inheriting the lock fd, which would leave
+  # the toggle lock held after this script exits.
+  if command -v ffmpeg >/dev/null 2>&1; then
+    nohup ffmpeg -hide_banner -loglevel error -f pulse -i default \
+      -ac 1 -ar 16000 -y "$WAV_FILE" >>"$LOG_FILE" 2>&1 9>&- &
+  elif command -v pw-record >/dev/null 2>&1; then
+    nohup pw-record --format s16 --rate 16000 --channels 1 "$WAV_FILE" >>"$LOG_FILE" 2>&1 9>&- &
+  elif command -v arecord >/dev/null 2>&1; then
+    nohup arecord -q -f S16_LE -r 16000 -c 1 "$WAV_FILE" >>"$LOG_FILE" 2>&1 9>&- &
+  else
+    die "مفيش أداة تسجيل" "ثبّت ffmpeg أو pipewire"
+  fi
+
+  echo "$!" >"$PID_FILE"
+  log "recording started pid=$!"
+  notify "🎙️ سجّل كلامك…" "اضغط Mod+Alt+V تاني عشان توقف" 1500
+}
+
+stop_recording() {
+  local pid i
+  pid=$(cat "$PID_FILE" 2>/dev/null || true)
+  rm -f "$PID_FILE"
+
+  if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+    kill -INT "$pid" 2>/dev/null || true
+    for i in $(seq 1 50); do
+      kill -0 "$pid" 2>/dev/null || break
+      sleep 0.1
+    done
+    kill -TERM "$pid" 2>/dev/null || true
+  fi
+  log "recording stopped pid=${pid:-none}"
+}
+
+mean_volume_db() {
+  ffmpeg -hide_banner -i "$1" -af volumedetect -f null - 2>&1 |
+    sed -n 's/.*mean_volume: \(-\{0,1\}[0-9.]*\) dB.*/\1/p' | head -1
+}
+
+# Seconds of audio that rise above the noise floor. Whisper invents
+# "Thank you." out of room noise, so require actually hearing something.
+speech_seconds() {
+  local file="$1" duration
+  duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$file" 2>/dev/null) || return 1
+  [ -n "$duration" ] || return 1
+  ffmpeg -hide_banner -i "$file" \
+    -af "silencedetect=noise=${VOICE_SILENCE_DB}dB:d=${VOICE_MIN_SPEECH}" -f null - 2>&1 |
+    awk -v total="$duration" '
+      /silence_start:/ { sub(/.*silence_start: /, ""); start = $1 + 0; open = 1; next }
+      /silence_end:/   { sub(/.*silence_end: /, "");   end = $1 + 0
+                         if (open) { silent += end - start; open = 0 }
+                         next }
+      END { if (open) silent += total - start
+            printf "%.2f\n", total - silent }
+    '
+}
+
+# Whisper's favourite outputs when it hears no speech. Only ignored on short
+# clips, so a real "thank you" in a longer dictation still gets typed.
+is_hallucination() {
+  local text="$1" duration="$2" norm
+  awk -v d="$duration" 'BEGIN { exit !(d < 3) }' || return 1
+  norm=$(printf '%s' "$text" | tr '[:upper:]' '[:lower:]' |
+    sed 's/[[:punct:]]//g; s/[[:space:]]\+/ /g; s/^ //; s/ $//')
+  printf '%s\n' \
+    "thank you" "thanks" "thanks for watching" "thank you for watching" \
+    "please subscribe" "subscribe" "you" "bye" "the end" \
+    "شكرا" "شكراً" "شكرًا" "شكرا لك" "شكرا للمشاهدة" "اشترك في القناة" \
+    "اشتركوا في القناة" "لا تنسى الاشتراك" "ترجمة نانسي قنقر" |
+    grep -qxF -- "$norm"
+}
+
+transcribe() {
+  local http_code text err volume speech duration
+
+  if [ ! -s "$WAV_FILE" ] || [ "$(stat -c %s "$WAV_FILE" 2>/dev/null || echo 0)" -lt 2000 ]; then
+    notify "🤷 مفيش صوت" "التسجيل فاضي — جرّب تاني"
+    return 0
+  fi
+
+  # Whisper hallucinates ("Thank you.") on silent audio, so skip it early.
+  volume=$(mean_volume_db "$WAV_FILE")
+  if [ -n "$volume" ] && awk -v v="$volume" 'BEGIN { exit !(v < -50) }'; then
+    notify "🤷 مفيش صوت" "التسجيل هادي جداً — جرّب تقرب من الميكروفون"
+    return 0
+  fi
+
+  speech=$(speech_seconds "$WAV_FILE" || true)
+  log "audio: mean=${volume:-?}dB speech=${speech:-?}s"
+  if [ -n "$speech" ] && awk -v s="$speech" -v m="$VOICE_MIN_SPEECH" 'BEGIN { exit !(s < m) }'; then
+    notify "🤷 مفيش كلام" "سمعت ضوضاء بس — جرّب تاني"
+    return 0
+  fi
+
+  notify "⏳ بيفرغ الكلام…" "" 1500
+
+  local args=(
+    -sS --max-time 120
+    -o "$RESP_FILE"
+    -w '%{http_code}'
+    -H "Authorization: Bearer $GROQ_API_KEY"
+    -F "file=@$WAV_FILE;type=audio/wav"
+    -F "model=$VOICE_MODEL"
+    -F "response_format=json"
+    -F "temperature=0"
+  )
+  if [ -n "$VOICE_LANG" ] && [ "$VOICE_LANG" != "auto" ]; then
+    args+=(-F "language=$VOICE_LANG")
+  fi
+  if [ -n "$VOICE_PROMPT" ]; then
+    args+=(-F "prompt=$VOICE_PROMPT")
+  fi
+
+  if ! http_code=$(curl "${args[@]}" "$GROQ_BASE_URL/audio/transcriptions" 2>>"$LOG_FILE"); then
+    notify "❌ مش قادر أوصل لـ Groq" "اتأكد من النت أو المفتاح"
+    return 0
+  fi
+
+  if [ "$http_code" != "200" ]; then
+    err=$(jq -r '.error.message // .message // empty' "$RESP_FILE" 2>/dev/null || true)
+    log "http $http_code: $err"
+    notify "❌ Groq رجّع خطأ $http_code" "$err"
+    return 0
+  fi
+
+  text=$(jq -r '.text // empty' "$RESP_FILE")
+  text=$(printf '%s' "$text" | tr '\n\r\t' '   ' | sed -E 's/[[:space:]]+/ /g; s/^ +//; s/ +$//')
+
+  # Noise often transcribes to a lone "." or "!" — don't type that.
+  if [ -z "$text" ] || [ -z "$(printf '%s' "$text" | sed 's/[[:punct:][:space:]]//g')" ]; then
+    notify "🤷 مسمعتش كلام واضح" "جرّب تقرب من الميكروفون"
+    return 0
+  fi
+
+  duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$WAV_FILE" 2>/dev/null || echo 0)
+  if is_hallucination "$text" "$duration"; then
+    log "ignored hallucination: $text"
+    notify "🤷 مسمعتش كلام واضح" "جرّب تاني واتكلم أوضح"
+    return 0
+  fi
+
+  log "transcript: $text"
+  deliver "$text"
+}
+
+deliver() {
+  local text="$1"
+
+  case "$VOICE_DELIVERY" in
+    clipboard)
+      printf '%s' "$text" | wl-copy
+      notify "📋 النص في الكليبورد" "الصقه بـ Ctrl+V"
+      ;;
+    paste)
+      printf '%s' "$text" | wl-copy
+      if command -v wtype >/dev/null 2>&1; then
+        wtype -M ctrl -k v -m ctrl 2>>"$LOG_FILE" || true
+      fi
+      notify "✅ اتلصق" ""
+      ;;
+    *)
+      if command -v wtype >/dev/null 2>&1; then
+        if printf '%s' "$text" | wtype -d "$VOICE_KEY_DELAY" - 2>>"$LOG_FILE"; then
+          notify "✅ اتكتب" ""
+        else
+          printf '%s' "$text" | wl-copy 2>/dev/null || true
+          notify "⚠️ تعذّر الكتابة" "النص اتنسخ — الصقه بـ Ctrl+V"
+        fi
+      else
+        printf '%s' "$text" | wl-copy 2>/dev/null || true
+        notify "📋 النص في الكليبورد" "الصقه بـ Ctrl+V"
+      fi
+      ;;
+  esac
+}
+
+if is_recording; then
+  stop_recording
+  transcribe
+else
+  rm -f "$PID_FILE"
+  start_recording
+fi
