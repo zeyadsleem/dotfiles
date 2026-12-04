@@ -1,5 +1,8 @@
-profile laptop {
+# Layout: laptop panel (eDP-1) on the left, external Dell (HDMI-A-1) on the right.
+# HDMI-A-1 is the main screen; niri focuses it at startup (see niri/config.kdl).
+profile dual {
     output eDP-1 enable position 0,0
+    output HDMI-A-1 enable position 1366,0
 }
 
 profile hdmi {
@@ -7,7 +10,6 @@ profile hdmi {
     output HDMI-A-1 enable position 0,0
 }
 
-profile dual {
-    output HDMI-A-1 enable position 0,0
-    output eDP-1 enable position 0,1024
+profile laptop {
+    output eDP-1 enable position 0,0
 }

@@ -17,6 +17,13 @@ input {
     focus-follows-mouse
 }
 
+// Geometry (positions, enable/disable) is owned by kanshi:
+// ~/.config/kanshi/config puts eDP-1 on the left and HDMI-A-1 on the right.
+// Here we only mark the external Dell as the screen that gets focus at startup.
+output "HDMI-A-1" {
+    focus-at-startup
+}
+
 layout {
     gaps 5
     center-focused-column "never"
