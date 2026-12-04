@@ -17,6 +17,12 @@ Parent=FALLBACK/
 # Uniform padding; ptyxis used 4px.
 TerminalMargin=4
 
+[Interaction Options]
+# Selecting with the mouse (drag, double-click, triple-click) also writes to the
+# regular clipboard, so copying never needs a key chord. Set to false if you
+# want selections to stay in the primary buffer only.
+AutoCopySelectedText=true
+
 [Scrolling]
 # FixedSizeHistory, not UnlimitedHistory: agent logs must not grow forever.
 HistoryMode=1
