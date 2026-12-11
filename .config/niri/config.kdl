@@ -18,8 +18,9 @@ input {
 }
 
 // Geometry (positions, enable/disable) is owned by kanshi:
-// ~/.config/kanshi/config puts eDP-1 on the left and HDMI-A-1 on the right.
-// Here we only mark the external Dell as the screen that gets focus at startup.
+// ~/.config/kanshi/config disables eDP-1 while HDMI-A-1 is plugged in, so the
+// external Dell is the only screen. Here we only mark it as the screen that
+// gets focus at startup.
 output "HDMI-A-1" {
     focus-at-startup
 }
