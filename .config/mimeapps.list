@@ -32,6 +32,8 @@ inode/directory=dev.noctalia.luciole.desktop
 application/toml=org.x.editor.desktop
 x-scheme-handler/tonsite=org.telegram.desktop.desktop
 x-scheme-handler/ton=org.telegram.desktop.desktop
+application/zip=extract-zip.desktop
+application/x-zip-compressed=extract-zip.desktop
 
 [Added Associations]
 x-scheme-handler/http=helium.desktop;
