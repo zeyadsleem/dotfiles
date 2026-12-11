@@ -15,6 +15,12 @@ WAV_FILE="$STATE_DIR/recording.wav"
 RESP_FILE="$STATE_DIR/response.json"
 LOCK_FILE="$STATE_DIR/lock"
 LOG_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/voice-dictate/voice-dictate.log"
+LIVE_PID_FILE="$STATE_DIR/live.pid"
+LIVE_NOTIFY_ID_FILE="$STATE_DIR/live.notify-id"
+LIVE_HELPER="$HOME/.local/bin/voice-dictate-live.py"
+LIVE_PYTHON="$HOME/.local/share/voice-dictate/venv/bin/python"
+LIVE_MODEL_DIR="$HOME/.local/share/voice-dictate/models"
+LIVE_NOTIFY_ID=9101
 
 mkdir -p "$STATE_DIR" "$(dirname "$LOG_FILE")"
 
@@ -32,13 +38,27 @@ VOICE_DELIVERY="${VOICE_DELIVERY:-type}" # type | clipboard | paste
 VOICE_KEY_DELAY="${VOICE_KEY_DELAY:-2}"
 VOICE_SILENCE_DB="${VOICE_SILENCE_DB:--32}"
 VOICE_MIN_SPEECH="${VOICE_MIN_SPEECH:-0.4}"
+VOICE_LIVE="${VOICE_LIVE:-1}"          # live local preview while recording
+VOICE_LIVE_MODEL="${VOICE_LIVE_MODEL:-tiny}"
+VOICE_LIVE_MIN_RMS="${VOICE_LIVE_MIN_RMS:-0.01}"
+VOICE_MAX_SECONDS="${VOICE_MAX_SECONDS:-300}"
+
+# Set when this invocation stops a session that had the live preview running,
+# so the follow-up notifications replace the preview instead of piling up.
+LIVE_WAS_ACTIVE=0
 
 log() { printf '%s %s\n' "$(date '+%F %T')" "$*" >>"$LOG_FILE"; }
 
 notify() {
-  local summary="$1" body="${2:-}" timeout="${3:-2500}"
+  local summary="$1" body="${2:-}" timeout="${3:-2500}" id="${4:-}"
   log "notify: $summary${body:+ | $body}"
-  notify-send -a "Voice Dictate" -t "$timeout" "$summary" "$body" >/dev/null 2>&1 || true
+  if [ -n "$id" ]; then
+    notify-send -a "Voice Dictate" -r "$id" -t "$timeout" "$summary" "$body" >/dev/null 2>&1 || true
+  elif [ "$LIVE_WAS_ACTIVE" = 1 ]; then
+    notify-send -a "Voice Dictate" -r "$LIVE_NOTIFY_ID" -t "$timeout" "$summary" "$body" >/dev/null 2>&1 || true
+  else
+    notify-send -a "Voice Dictate" -t "$timeout" "$summary" "$body" >/dev/null 2>&1 || true
+  fi
 }
 
 die() {
@@ -65,13 +85,14 @@ is_recording() {
 }
 
 start_recording() {
+  stop_live
   rm -f "$WAV_FILE" "$RESP_FILE"
 
   # 9>&- keeps the recorder from inheriting the lock fd, which would leave
   # the toggle lock held after this script exits.
   if command -v ffmpeg >/dev/null 2>&1; then
     nohup ffmpeg -hide_banner -loglevel error -f pulse -i default \
-      -ac 1 -ar 16000 -y "$WAV_FILE" >>"$LOG_FILE" 2>&1 9>&- &
+      -ac 1 -ar 16000 -flush_packets 1 -y "$WAV_FILE" >>"$LOG_FILE" 2>&1 9>&- &
   elif command -v pw-record >/dev/null 2>&1; then
     nohup pw-record --format s16 --rate 16000 --channels 1 "$WAV_FILE" >>"$LOG_FILE" 2>&1 9>&- &
   elif command -v arecord >/dev/null 2>&1; then
@@ -82,11 +103,76 @@ start_recording() {
 
   echo "$!" >"$PID_FILE"
   log "recording started pid=$!"
-  notify "🎙️ سجّل كلامك…" "اضغط Mod+Alt+V تاني عشان توقف" 1500
+  start_live_notify
+  start_live
+}
+
+# Create the recording notification once and remember its id, so the live
+# helper (and the final "typing" message) can replace it instead of stacking
+# a new notification every couple of seconds.
+start_live_notify() {
+  local id
+  id=$(notify-send -a "Voice Dictate" -p -t 3600000 \
+    "🎙️ سجّل كلامك…" "اضغط Mod+Alt+V تاني عشان توقف" 2>/dev/null || true)
+  case "$id" in
+    '' | *[!0-9]*) id="" ;;
+  esac
+  printf '%s' "$id" >"$LIVE_NOTIFY_ID_FILE"
+  if [ -n "$id" ]; then
+    LIVE_NOTIFY_ID="$id"
+  fi
+  log "notify: 🎙️ سجّل كلامك… (id=${id:-unknown})"
+}
+
+start_live() {
+  [ "$VOICE_LIVE" = 1 ] || return 0
+  [ -x "$LIVE_PYTHON" ] || { log "live: venv python missing"; return 0; }
+  [ -f "$LIVE_HELPER" ] || { log "live: helper missing"; return 0; }
+
+  nohup "$LIVE_PYTHON" "$LIVE_HELPER" \
+    --wav "$WAV_FILE" \
+    --model "$VOICE_LIVE_MODEL" \
+    --lang "$VOICE_LANG" \
+    --prompt "$VOICE_PROMPT" \
+    --model-dir "$LIVE_MODEL_DIR" \
+    --notify-id "$LIVE_NOTIFY_ID" \
+    --min-rms "$VOICE_LIVE_MIN_RMS" \
+    --max-seconds "$VOICE_MAX_SECONDS" \
+    --finish-bin "$(readlink -f "$0")" >>"$LOG_FILE" 2>&1 9>&- &
+  echo "$!" >"$LIVE_PID_FILE"
+  log "live started pid=$!"
+}
+
+stop_live() {
+  local pid i id
+  pid=$(cat "$LIVE_PID_FILE" 2>/dev/null || true)
+  rm -f "$LIVE_PID_FILE"
+
+  id=$(cat "$LIVE_NOTIFY_ID_FILE" 2>/dev/null || true)
+  rm -f "$LIVE_NOTIFY_ID_FILE"
+  case "$id" in
+    '' | *[!0-9]*) ;;
+    *)
+      LIVE_NOTIFY_ID="$id"
+      LIVE_WAS_ACTIVE=1
+      ;;
+  esac
+
+  [ -n "$pid" ] || return 0
+
+  LIVE_WAS_ACTIVE=1
+  kill -TERM "$pid" 2>/dev/null || true
+  for i in $(seq 1 20); do
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 0.05
+  done
+  kill -KILL "$pid" 2>/dev/null || true
+  log "live stopped pid=$pid"
 }
 
 stop_recording() {
   local pid i
+  stop_live
   pid=$(cat "$PID_FILE" 2>/dev/null || true)
   rm -f "$PID_FILE"
 
@@ -188,6 +274,10 @@ transcribe() {
   if [ "$http_code" != "200" ]; then
     err=$(jq -r '.error.message // .message // empty' "$RESP_FILE" 2>/dev/null || true)
     log "http $http_code: $err"
+    if [ "$http_code" = "413" ]; then
+      notify "❌ التسجيل طويل جداً" "أقصى مدة $VOICE_MAX_SECONDS ثانية — قسّمه لأجزاء"
+      return 0
+    fi
     notify "❌ Groq رجّع خطأ $http_code" "$err"
     return 0
   fi
@@ -242,6 +332,16 @@ deliver() {
       ;;
   esac
 }
+
+if [ "${1:-}" = "--finish" ]; then
+  if is_recording; then
+    stop_recording
+    transcribe
+  else
+    stop_live
+  fi
+  exit 0
+fi
 
 if is_recording; then
   stop_recording
