@@ -734,70 +734,94 @@ hash -d conf=$HOME/.config
 # Suppress the default inverse `%` end-of-prompt marker on the handoff to p10k.
 PROMPT_EOL_MARK=''
 
-# Two-line prompt look with a ONE-line active prompt. `_print_git_info_line`
-# writes dir/git/worktree as ordinary output in precmd, so zsh's active prompt
-# remains one logical line and Herdr pane splits never duplicate it. It is
-# synchronous, so git/worktree info is complete before the prompt is drawn.
-_print_git_info_line() {
+# Two visual lines with a ONE-line active prompt. `_print_git_info_line` writes
+# dir/branch/status as ordinary output in precmd, so zsh's active prompt stays
+# a single logical line and Herdr pane splits never duplicate or truncate it
+# (herdrdev/herdr#3672). Git state comes from a dedicated gitstatusd daemon and
+# is never read with a blocking `git status`, which can take seconds on big
+# repos; the worst case here is a few milliseconds.
+typeset -g _git_info_root='' _git_info_text=''
+
+# Reformat the current VCS_STATUS_* response if it belongs to $1's tree.
+_git_info_cache() {
   emulate -L zsh
-  local out head branch ab='' ahead='' behind='' flags='' worktree='' color=2
-  local -a lines
+  local pwd_real=$1
+  [[ $VCS_STATUS_RESULT == (ok-sync|ok-async) && -n $VCS_STATUS_WORKDIR ]] || return 0
+  [[ $pwd_real == "$VCS_STATUS_WORKDIR" || $pwd_real == "$VCS_STATUS_WORKDIR"/* ]] || return 0
 
-  out=$(command git --no-optional-locks status --porcelain=v1 -b --untracked-files=normal 2>/dev/null) || return 0
-  lines=(${(f)out})
+  local branch=$VCS_STATUS_LOCAL_BRANCH
+  [[ -n $branch ]] || branch=${VCS_STATUS_COMMIT[1,7]}
+  [[ -n $branch ]] || branch=detached
+  branch=${branch//\%/%%}
 
-  head=${lines[1]#\#\# }
-  branch=${head%% *}
-  branch=${branch%%...*}
-  if [[ $head == *'['* ]]; then
-    ab=${head##*\[}
-    ab=${ab%%\]*}
-    [[ $ab == *ahead* ]] && ahead="↑${${ab#*ahead }%%,*}"
-    [[ $ab == *behind* ]] && behind="↓${ab##*behind }"
-  fi
-  if [[ $branch == HEAD ]]; then
-    branch=$(command git rev-parse --short HEAD 2>/dev/null) || branch='detached'
-  fi
+  local flags=''
+  (( VCS_STATUS_NUM_STAGED ))    && flags+='+'
+  (( VCS_STATUS_NUM_UNSTAGED ))  && flags+='*'
+  (( VCS_STATUS_NUM_UNTRACKED )) && flags+='?'
 
-  local line x y
-  for line in ${lines[2,-1]}; do
-    [[ -z $line ]] && continue
-    x=${line[1]}
-    y=${line[2]}
-    case $x in
-      '?'|'!') flags+='?' ;;
-      M|A|D|R|C) flags+='+' ;;
-    esac
-    case $y in
-      M|D|R|C) flags+='*' ;;
-    esac
-  done
-  [[ -n $flags ]] && color=3
+  local icon=$'\ue0a0'
+  local text="  %F{$(( ${#flags} ? 3 : 2 ))}${icon} ${branch}%f"
 
-  local dirs gd gc
-  dirs=$(command git rev-parse --git-dir --git-common-dir 2>/dev/null) || dirs=''
-  if [[ -n $dirs ]]; then
-    gd=${dirs%%$'\n'*}
-    gc=${dirs##*$'\n'}
-    [[ $gd != $gc ]] && worktree=" %F{6}wt:${gd:t}%f"
+  if (( VCS_STATUS_COMMITS_AHEAD || VCS_STATUS_COMMITS_BEHIND )); then
+    text+=" %F{5}"
+    (( VCS_STATUS_COMMITS_AHEAD ))  && text+="↑$VCS_STATUS_COMMITS_AHEAD"
+    (( VCS_STATUS_COMMITS_BEHIND )) && text+="↓$VCS_STATUS_COMMITS_BEHIND"
+    text+='%f'
   fi
 
-  local markers=''
-  [[ -n $flags ]] && markers=" %F{1}${flags}%f"
-  local delta=''
-  [[ -n $ahead$behind ]] && delta=" %F{5}${ahead}${behind}%f"
+  # Linked worktrees have a `.git` file whose gitdir lives under `worktrees/`.
+  # No git process is spawned for this; submodules point elsewhere and are skipped.
+  if [[ -f $VCS_STATUS_WORKDIR/.git ]]; then
+    local gitdir
+    IFS= read -r gitdir < $VCS_STATUS_WORKDIR/.git
+    gitdir=${gitdir#gitdir: }
+    [[ ${gitdir:h:t} == worktrees ]] && text+=" %F{6}wt:${gitdir:t}%f"
+  fi
 
-  print -rP -- "%F{4}%~%f  %F{${color}} ${branch}%f${delta}${worktree}${markers}"
+  [[ -n $flags ]] && text+=" %F{1}${flags}%f"
+
+  _git_info_root=$VCS_STATUS_WORKDIR
+  _git_info_text=$text
 }
 
-# p10k forces `_p9k_precmd` to the end; this hook stays before it so the info
-# line is printed before the prompt is drawn.
+_print_git_info_line() {
+  emulate -L zsh
+  local pwd_real=${PWD:A}
+
+  # Read a response that arrived while the last command ran, then send a fresh
+  # request without waiting for it. Nothing here blocks on git: the branch
+  # shows from the cache and catches up one prompt later.
+  (( ${_GITSTATUS_NUM_INFLIGHT_GITINFO:-0} )) &&
+    gitstatus_process_results -t 0 GITINFO 2>/dev/null
+  _git_info_cache $pwd_real
+
+  (( ${_GITSTATUS_NUM_INFLIGHT_GITINFO:-0} )) ||
+    gitstatus_query -d $PWD -t 0 GITINFO 2>/dev/null
+
+  if [[ -n $_git_info_text &&
+        ( $pwd_real == "$_git_info_root" || $pwd_real == "$_git_info_root"/* ) ]]; then
+    print -rP -- "%F{4}%~%f${_git_info_text}"
+  else
+    print -rP -- "%F{4}%~%f"
+  fi
+}
+
+# Register before p10k setup so the info line is printed before the prompt.
 autoload -Uz add-zsh-hook
 add-zsh-hook precmd _print_git_info_line
 
 # Powerlevel10k
 [[ -r ~/powerlevel10k/powerlevel10k.zsh-theme ]] && source ~/powerlevel10k/powerlevel10k.zsh-theme
 [[ -r ~/.p10k.zsh ]] && source ~/.p10k.zsh
+
+# Start the info line's daemon after the prompt is up. Separate from p10k's
+# POWERLEVEL9K daemon, which is stopped because the prompt has no `vcs` segment.
+if [[ -r ~/powerlevel10k/gitstatus/gitstatus.plugin.zsh ]]; then
+  source ~/powerlevel10k/gitstatus/gitstatus.plugin.zsh
+  gitstatus_start -t 2 GITINFO >/dev/null 2>&1 || true
+  # Warm the first info line so the very first prompt already has the branch.
+  gitstatus_query -d $PWD -t 0 GITINFO >/dev/null 2>&1 || true
+fi
 
 # ------------------------------------------------------------------------------
 # Syntax highlighting (must load last)
