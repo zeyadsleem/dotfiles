@@ -843,22 +843,6 @@ FAST_HIGHLIGHT_STYLES[double-quoted-argument]='fg=2'
   source "$ZSH_PLUGIN_DIR/zdharma-continuum---fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
 
 # ------------------------------------------------------------------------------
-# omp (oh-my-pi) completions
-# ------------------------------------------------------------------------------
-# `omp completions zsh` takes ~300ms, so cache it under XDG_CACHE_HOME and only
-# regenerate when the binary changes (i.e. after an omp upgrade).
-if command -v omp >/dev/null 2>&1; then
-  __omp_completions="${XDG_CACHE_HOME:-$HOME/.cache}/omp/completions.zsh"
-
-  if [[ ! -s $__omp_completions || $commands[omp] -nt $__omp_completions ]]; then
-    mkdir -p "${__omp_completions:h}" && omp completions zsh >| "$__omp_completions"
-  fi
-
-  [[ -s $__omp_completions ]] && source "$__omp_completions"
-  unset __omp_completions
-fi
-
-# ------------------------------------------------------------------------------
 # Keybindings
 # ------------------------------------------------------------------------------
 bindkey '^A' beginning-of-line

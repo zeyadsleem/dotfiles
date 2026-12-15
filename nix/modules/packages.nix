@@ -31,8 +31,8 @@
     wl-screenrec
     translate-shell
 
-    # Voice input for OpenCode (opencode-voice): sox captures from
-    # PipeWire/PulseAudio and writes the WAV the plugin sends to Groq STT.
-    sox
+    # Optional dependency of the Noctalia phone-connect plugin: mounts a paired
+    # KDE Connect phone over SFTP to browse its files.
+    sshfs
   ];
 }

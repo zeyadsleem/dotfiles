@@ -91,11 +91,34 @@ while read -r scope unit _; do
     warn "$unit could not be enabled (no session bus?)"
 done <system/services.txt
 
-# 4. dotfiles and user packages ---------------------------------------------
+# 4. firewall ----------------------------------------------------------------
+log "applying firewalld rules"
+if ! systemctl is-active --quiet firewalld.service; then
+  warn "firewalld is not active; skipping firewall rules"
+else
+  zone="$(firewall-cmd --get-default-zone)"
+  changed=0
+  while read -r kind value _; do
+    case "$kind" in '' | '#'*) continue ;; esac
+    [ -n "$value" ] || continue
+    if firewall-cmd --permanent --zone="$zone" --query-"$kind"="$value" >/dev/null 2>&1; then
+      continue
+    fi
+    echo "  $kind: $value"
+    "${SUDO[@]}" firewall-cmd --permanent --zone="$zone" --add-"$kind"="$value" >/dev/null ||
+      warn "could not add $kind $value to zone $zone"
+    changed=1
+  done <system/firewall.conf
+  if [ "$changed" -eq 1 ]; then
+    "${SUDO[@]}" firewall-cmd --reload >/dev/null
+  fi
+fi
+
+# 5. dotfiles and user packages ---------------------------------------------
 log "activating Home Manager"
 ./install.sh
 
-# 5. Noctalia plugin patch ---------------------------------------------------
+# 6. Noctalia plugin patch ---------------------------------------------------
 log "patching the screen-toolkit panel"
 ./system/apply-screen-toolkit-patch.sh
 

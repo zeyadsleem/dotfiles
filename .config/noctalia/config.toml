@@ -359,6 +359,9 @@ type = "notification"
 type = "power_profile"
 
 [[control_center.shortcuts]]
+type = "icefish/phone-connect:tile"
+
+[[control_center.shortcuts]]
 type = "system"
 
 [weather]
@@ -434,6 +437,7 @@ end = [
   "temp",
   "separator",
   "battery",
+  "icefish/phone-connect:bar",
   "alexander/screen-toolkit:widget",
   "session",
   "hy4ri/herdr:bar",
@@ -483,6 +487,7 @@ enabled = [
   "noctalia/wallhaven",
   "adam-gassem/pomodoro-heatmap",
   "alexander/screen-toolkit",
+  "icefish/phone-connect",
 ]
 auto_update = "none"
 

@@ -215,10 +215,6 @@ binds {
     Mod+V       { toggle-window-floating; }
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
 
-    // Voice dictation: first press starts recording, second stops and types
-    // the transcript into the focused window. Config: ~/.config/voice-dictate/env
-    Mod+Alt+V   { spawn "/home/zeyad/.local/bin/voice-dictate"; }
-
     Mod+W { toggle-column-tabbed-display; }
 
     Mod+Shift+E { spawn "noctalia" "msg" "panel-toggle" "session"; }
@@ -249,6 +245,10 @@ binds {
     Mod+Shift+N { spawn "noctalia" "msg" "panel-toggle" "control-center" "notifications"; }
     Mod+Shift+A { spawn "noctalia" "msg" "panel-toggle" "hy4ri/herdr:panel"; }
     Mod+Shift+W { spawn "noctalia" "msg" "panel-toggle" "noctalia/wallhaven:browser"; }
+
+    // Phone: phone-connect panel (KDE Connect) and LocalSend for big files.
+    Mod+Alt+K { spawn "noctalia" "msg" "panel-toggle" "icefish/phone-connect:details"; }
+    Mod+Alt+L { spawn "localsend"; }
 
     Mod+D { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
     Mod+Space { switch-layout "next"; }

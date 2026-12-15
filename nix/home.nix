@@ -14,6 +14,7 @@
   imports = [
     luciole.homeModules.default
     ./modules/packages.nix
+    ./modules/kdeconnect.nix
     ./modules/git.nix
     ./modules/direnv.nix
     ./modules/zsh.nix

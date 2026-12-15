@@ -31,6 +31,8 @@ shows agent state in the bar.
 | Power menu | `Mod+Shift+E` |
 | Notifications | `Mod+Shift+N` (control center, notifications tab) |
 | Clipboard history | `Mod+C` |
+| Phone panel (KDE Connect) | `Mod+Alt+K` |
+| Send files (LocalSend) | `Mod+Alt+L` |
 | Pomodoro timer | click the brain icon in the bar (right click starts/pauses) |
 | Window switcher | hold `Alt+Tab` (reverse: `Alt+Shift+Tab`) |
 | Terminal sessions | `herdr`, or `hs` / `hc` for the shell/code sessions |
@@ -76,6 +78,7 @@ sudo systemctl enable --now sddm
 ├── system/              # everything Home Manager cannot own
 │   ├── pkglist.txt      # the explicit pacman set (pacman -Qeq)
 │   ├── services.txt     # systemd units to enable
+│   ├── firewall.conf    # firewalld services/ports for the default zone
 │   ├── etc/             # /etc files that are not distro defaults
 │   └── noctalia/        # screen-toolkit panel patch + apply script
 ├── .envrc               # `use flake` for direnv
@@ -83,6 +86,7 @@ sudo systemctl enable --now sddm
 │   ├── home.nix         # imports the modules below
 │   └── modules/         # one concern each:
 │       ├── packages.nix # home.packages — the CLI tool set
+│       ├── kdeconnect.nix # KDE Connect daemon + phone sync
 │       ├── git.nix      # programs.git
 │       ├── zsh.nix      # links ~/.zshrc and ~/.p10k.zsh
 │       ├── kitty.nix    # links ~/.config/kitty
@@ -131,8 +135,10 @@ What each step does:
    destination (`cmp -s`), so local edits are never silently clobbered.
 3. `systemctl enable --now` every unit in `system/services.txt`, system and
    user scope.
-4. Runs `install.sh` (Nix + Home Manager + zsh plugins + Herdr integration).
-5. Applies the Screen Toolkit panel patch to Noctalia's materialized plugin.
+4. Adds the firewalld services/ports from `system/firewall.conf` to the default
+   zone (KDE Connect, Syncthing, LocalSend) and reloads firewalld.
+5. Runs `install.sh` (Nix + Home Manager + zsh plugins + Herdr integration).
+6. Applies the Screen Toolkit panel patch to Noctalia's materialized plugin.
 
 See `system/README.md` for what is deliberately not covered (runtime state,
 keys, browser profiles, the EndeavourOS mirrorlist bootstrap).

@@ -27,5 +27,8 @@ system waydroid-container.service
 # VPN client
 system proton.VPN.service
 
+# Syncthing: keeps selected folders in sync with the phone
+user syncthing.service
+
 # ydotool's daemon is per-user, not system-wide
 user ydotool.service
