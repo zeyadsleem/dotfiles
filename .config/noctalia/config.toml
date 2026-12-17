@@ -344,6 +344,8 @@ disk_poll_seconds = 10.0
 enabled = false
 
 [control_center]
+# Clock click opens the Control Center calendar tab; wider than the 700 default.
+width = 850
 show_avatar_border = true
 
 [[control_center.shortcuts]]
