@@ -13,7 +13,6 @@ input {
         tap
         dwt
     }
-    warp-mouse-to-focus
     focus-follows-mouse
 }
 
