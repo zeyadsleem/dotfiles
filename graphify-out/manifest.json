@@ -1,0 +1,284 @@
+{
+  ".config/lazygit/config.yml": {
+    "mtime": 1789831557.3757007,
+    "seen": 1797597114.4132404,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  ".config/noctalia/hooks/kitty-live-colors.sh": {
+    "mtime": 1795163479.7254276,
+    "seen": 1797597114.4132524,
+    "ast_hash": "0af84b269a5f17c61a970c5be6d9f8cb",
+    "semantic_hash": "0af84b269a5f17c61a970c5be6d9f8cb"
+  },
+  ".config/noctalia/hooks/konsole-palette.sh": {
+    "mtime": 1795635621.9219613,
+    "seen": 1797597114.413258,
+    "ast_hash": "8d61d5d77fa44c8cadca0dee0fefbfcd",
+    "semantic_hash": "8d61d5d77fa44c8cadca0dee0fefbfcd"
+  },
+  ".config/noctalia/hooks/yazi-theme.sh": {
+    "mtime": 1795636507.8925877,
+    "seen": 1797597114.4132614,
+    "ast_hash": "2213ca4c693210bbb51f5220e1b7ff9a",
+    "semantic_hash": "2213ca4c693210bbb51f5220e1b7ff9a"
+  },
+  ".config/nvim/.neoconf.json": {
+    "mtime": 1789831557.3977027,
+    "seen": 1797597114.4132648,
+    "ast_hash": "8471bfc3f000e00f5f830159e3d9d37e",
+    "semantic_hash": "8471bfc3f000e00f5f830159e3d9d37e"
+  },
+  ".config/nvim/init.lua": {
+    "mtime": 1789831557.3977027,
+    "seen": 1797597114.4132676,
+    "ast_hash": "d9646e1a180b5f6da5f8732fa974743d",
+    "semantic_hash": "d9646e1a180b5f6da5f8732fa974743d"
+  },
+  ".config/nvim/lazy-lock.json": {
+    "mtime": 1795285087.5591595,
+    "seen": 1797597114.4132712,
+    "ast_hash": "d2c09a753c696c71e102d472ef8c3bca",
+    "semantic_hash": "d2c09a753c696c71e102d472ef8c3bca"
+  },
+  ".config/nvim/lazyvim.json": {
+    "mtime": 1795285049.3974702,
+    "seen": 1797597114.413274,
+    "ast_hash": "b00c228f76cfce5cd89a6ee44ba07b35",
+    "semantic_hash": "b00c228f76cfce5cd89a6ee44ba07b35"
+  },
+  ".config/nvim/lua/config/autocmds.lua": {
+    "mtime": 1789831557.3987026,
+    "seen": 1797597114.4132771,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  ".config/nvim/lua/config/keymaps.lua": {
+    "mtime": 1795283414.887489,
+    "seen": 1797597114.4132805,
+    "ast_hash": "b0162186c5eff385a5acfe8f3464f5b0",
+    "semantic_hash": "b0162186c5eff385a5acfe8f3464f5b0"
+  },
+  ".config/nvim/lua/config/lazy.lua": {
+    "mtime": 1795283203.211819,
+    "seen": 1797597114.4132833,
+    "ast_hash": "6884186b14fd6e6889443361f70346e5",
+    "semantic_hash": "6884186b14fd6e6889443361f70346e5"
+  },
+  ".config/nvim/lua/config/options.lua": {
+    "mtime": 1795283773.8911302,
+    "seen": 1797597114.413287,
+    "ast_hash": "0bc426b77645608b030a17ff11bb4c87",
+    "semantic_hash": "0bc426b77645608b030a17ff11bb4c87"
+  },
+  ".config/nvim/lua/custom/dashboard_art.lua": {
+    "mtime": 1794286093.2854319,
+    "seen": 1797597114.41329,
+    "ast_hash": "d2f976fbd32292a3ab9a34efc4fc509d",
+    "semantic_hash": "d2f976fbd32292a3ab9a34efc4fc509d"
+  },
+  ".config/nvim/lua/custom/theme.lua": {
+    "mtime": 1789831557.412704,
+    "seen": 1797597114.4132931,
+    "ast_hash": "e0fc48bb4e105149291b038b8bcceb7f",
+    "semantic_hash": "e0fc48bb4e105149291b038b8bcceb7f"
+  },
+  ".config/nvim/lua/plugins/disable-bufferline.lua": {
+    "mtime": 1789831557.412704,
+    "seen": 1797597114.4132965,
+    "ast_hash": "a2ac4bba6a4bacb2cd719c074608f7a0",
+    "semantic_hash": "a2ac4bba6a4bacb2cd719c074608f7a0"
+  },
+  ".config/nvim/lua/plugins/lsp.lua": {
+    "mtime": 1789831557.412704,
+    "seen": 1797597114.4132996,
+    "ast_hash": "e5c2a9df0ae8e9be3b553e78e5877d1e",
+    "semantic_hash": "e5c2a9df0ae8e9be3b553e78e5877d1e"
+  },
+  ".config/nvim/lua/plugins/lualine.lua": {
+    "mtime": 1795283117.6783478,
+    "seen": 1797597114.413303,
+    "ast_hash": "f8293e0b4859eb33469d32d5179c9bdf",
+    "semantic_hash": "f8293e0b4859eb33469d32d5179c9bdf"
+  },
+  ".config/nvim/lua/plugins/mini-files.lua": {
+    "mtime": 1795285078.7350001,
+    "seen": 1797597114.4133074,
+    "ast_hash": "81afe672f37d68fc8409314394cac19d",
+    "semantic_hash": "81afe672f37d68fc8409314394cac19d"
+  },
+  ".config/nvim/lua/plugins/noice.lua": {
+    "mtime": 1789831557.413704,
+    "seen": 1797597114.4133108,
+    "ast_hash": "b5238bf5c975aad352b524e0eec5785a",
+    "semantic_hash": "b5238bf5c975aad352b524e0eec5785a"
+  },
+  ".config/nvim/lua/plugins/python.lua": {
+    "mtime": 1789831557.413704,
+    "seen": 1797597114.4133143,
+    "ast_hash": "66105eeccefe3745d353fa8ba238dbfd",
+    "semantic_hash": "66105eeccefe3745d353fa8ba238dbfd"
+  },
+  ".config/nvim/lua/plugins/snacks.lua": {
+    "mtime": 1796392126.9316068,
+    "seen": 1797597114.4133184,
+    "ast_hash": "df4b5157f4189b2fbd4978abab4dcc36",
+    "semantic_hash": "df4b5157f4189b2fbd4978abab4dcc36"
+  },
+  ".config/nvim/lua/plugins/theme.lua": {
+    "mtime": 1789831557.413704,
+    "seen": 1797597114.4133217,
+    "ast_hash": "012aec39c20f9c66f9ccd95770686973",
+    "semantic_hash": "012aec39c20f9c66f9ccd95770686973"
+  },
+  ".config/yazi/init.lua": {
+    "mtime": 1789831557.4697087,
+    "seen": 1797597114.413326,
+    "ast_hash": "98d66f3cc0e6343f3da04b40b08343ce",
+    "semantic_hash": "98d66f3cc0e6343f3da04b40b08343ce"
+  },
+  ".config/yazi/plugins/fg.yazi/main.lua": {
+    "mtime": 1789831557.472709,
+    "seen": 1797597114.4133317,
+    "ast_hash": "98faca9c9f56202c9c37f781a5763c79",
+    "semantic_hash": "98faca9c9f56202c9c37f781a5763c79"
+  },
+  ".config/yazi/plugins/fr.yazi/main.lua": {
+    "mtime": 1789831557.4747093,
+    "seen": 1797597114.4133348,
+    "ast_hash": "567f55c10a71d4f9a1d67e6ba1188193",
+    "semantic_hash": "567f55c10a71d4f9a1d67e6ba1188193"
+  },
+  ".config/yazi/plugins/full-border.yazi/main.lua": {
+    "mtime": 1789831557.4747093,
+    "seen": 1797597114.4133377,
+    "ast_hash": "ead19b03c23464cd752b087f2405deae",
+    "semantic_hash": "ead19b03c23464cd752b087f2405deae"
+  },
+  ".config/yazi/plugins/git.yazi/main.lua": {
+    "mtime": 1789831557.4747093,
+    "seen": 1797597114.4133415,
+    "ast_hash": "d887c70145696d059639096516f6de2b",
+    "semantic_hash": "d887c70145696d059639096516f6de2b"
+  },
+  ".config/yazi/plugins/piper.yazi/main.lua": {
+    "mtime": 1789831557.4757092,
+    "seen": 1797597114.4133441,
+    "ast_hash": "b7f351b7a99224ce04cfc2bf3b46cd7c",
+    "semantic_hash": "b7f351b7a99224ce04cfc2bf3b46cd7c"
+  },
+  ".config/yazi/plugins/smart-enter.yazi/main.lua": {
+    "mtime": 1789831557.5477154,
+    "seen": 1797597114.4133472,
+    "ast_hash": "1eec6560008a5ed8678d6b221f6faf1a",
+    "semantic_hash": "1eec6560008a5ed8678d6b221f6faf1a"
+  },
+  ".config/yazi/plugins/smart-paste.yazi/main.lua": {
+    "mtime": 1789831557.5492218,
+    "seen": 1797597114.4133506,
+    "ast_hash": "63479d6ee03d51f778847f4d10b769ca",
+    "semantic_hash": "63479d6ee03d51f778847f4d10b769ca"
+  },
+  ".config/yazi/plugins/toggle-pane.yazi/main.lua": {
+    "mtime": 1789831557.5495071,
+    "seen": 1797597114.413356,
+    "ast_hash": "77a9dc70e3c11e57ddad38c9d906b2a1",
+    "semantic_hash": "77a9dc70e3c11e57ddad38c9d906b2a1"
+  },
+  ".local/bin/force-suspend.sh": {
+    "mtime": 1789831557.5507157,
+    "seen": 1797597114.4133594,
+    "ast_hash": "0e0fee5a1fce4778d6b8af9095e5abc8",
+    "semantic_hash": "0e0fee5a1fce4778d6b8af9095e5abc8"
+  },
+  ".local/bin/headset-popup-daemon": {
+    "mtime": 1793907334.9416654,
+    "seen": 1797597114.4133623,
+    "ast_hash": "99125f0de4dccd499991c134f53cdd0f",
+    "semantic_hash": "99125f0de4dccd499991c134f53cdd0f"
+  },
+  ".opencode/opencode.json": {
+    "mtime": 1793384862.8274586,
+    "seen": 1797597114.4133656,
+    "ast_hash": "4263f12070c10592e34f545f41f78cd3",
+    "semantic_hash": "4263f12070c10592e34f545f41f78cd3"
+  },
+  "bootstrap.sh": {
+    "mtime": 1797277286.6535454,
+    "seen": 1797597114.4133685,
+    "ast_hash": "80d5ee6e9bf8df4374d12cef0087614c",
+    "semantic_hash": "80d5ee6e9bf8df4374d12cef0087614c"
+  },
+  "install.sh": {
+    "mtime": 1796152263.7015707,
+    "seen": 1797597114.4133718,
+    "ast_hash": "a71e1cff7b545195734d09cab8a4c7dc",
+    "semantic_hash": "a71e1cff7b545195734d09cab8a4c7dc"
+  },
+  "system/apply-screen-toolkit-patch.sh": {
+    "mtime": 1796101082.103652,
+    "seen": 1797597114.4133747,
+    "ast_hash": "aa353ba650145954e872fd4847d8014c",
+    "semantic_hash": "aa353ba650145954e872fd4847d8014c"
+  },
+  ".config/yazi/plugins/fg.yazi/README.md": {
+    "mtime": 1789831557.472709,
+    "seen": 1797597114.4133775,
+    "ast_hash": "cbf29a90e55641cceb5134bdcae40549",
+    "semantic_hash": "cbf29a90e55641cceb5134bdcae40549"
+  },
+  ".config/yazi/plugins/fr.yazi/README.md": {
+    "mtime": 1789831557.473709,
+    "seen": 1797597114.4133801,
+    "ast_hash": "c986226a1656a4f428ecdbfc455fbe47",
+    "semantic_hash": "c986226a1656a4f428ecdbfc455fbe47"
+  },
+  ".config/yazi/plugins/git.yazi/README.md": {
+    "mtime": 1789831557.4747093,
+    "seen": 1797597114.4133856,
+    "ast_hash": "7f26a406f2fec9af9cf6321f72702cb7",
+    "semantic_hash": "7f26a406f2fec9af9cf6321f72702cb7"
+  },
+  ".config/yazi/plugins/piper.yazi/README.md": {
+    "mtime": 1789831557.4747093,
+    "seen": 1797597114.4133902,
+    "ast_hash": "d9f0b56c0aa0e2f2bf521858efe56293",
+    "semantic_hash": "d9f0b56c0aa0e2f2bf521858efe56293"
+  },
+  ".config/yazi/plugins/smart-enter.yazi/README.md": {
+    "mtime": 1789831557.5477154,
+    "seen": 1797597114.4133933,
+    "ast_hash": "d00d71c65a582d047417324312f51370",
+    "semantic_hash": "d00d71c65a582d047417324312f51370"
+  },
+  ".config/yazi/plugins/toggle-pane.yazi/README.md": {
+    "mtime": 1789831557.5495071,
+    "seen": 1797597114.4133978,
+    "ast_hash": "6fb26059da64a888c62e999ee02e868c",
+    "semantic_hash": "6fb26059da64a888c62e999ee02e868c"
+  },
+  "README.md": {
+    "mtime": 1797277310.3841076,
+    "seen": 1797597114.413412,
+    "ast_hash": "30fc154ee5e88fdf7744a9bf1f6c6a42",
+    "semantic_hash": "30fc154ee5e88fdf7744a9bf1f6c6a42"
+  },
+  "system/README.md": {
+    "mtime": 1796242159.579799,
+    "seen": 1797597114.4134166,
+    "ast_hash": "13753df6167228aff061f1c91467615c",
+    "semantic_hash": "13753df6167228aff061f1c91467615c"
+  },
+  "system/pkglist.txt": {
+    "mtime": 1796152252.7194548,
+    "seen": 1797597114.4134202,
+    "ast_hash": "181bcb422c3de72c91890d6f407586eb",
+    "semantic_hash": "181bcb422c3de72c91890d6f407586eb"
+  },
+  "system/services.txt": {
+    "mtime": 1797277291.3246508,
+    "seen": 1797597114.4134245,
+    "ast_hash": "988d01035c680ac27590e34447d75c6c",
+    "semantic_hash": "988d01035c680ac27590e34447d75c6c"
+  }
+}
