@@ -421,7 +421,17 @@ auto_hide = false
 show_on_workspace_switch = true
 reserve_space = true
 capsule = false
-start = ["launcher", "wallpaper", "workspaces"]
+start = [
+  "launcher",
+  "wallpaper",
+  "workspaces",
+  "separator",
+  "cpu",
+  "separator",
+  "ram",
+  "separator",
+  "temp",
+]
 center = ["pomodoro-heatmap", "clock"]
 end = [
   "privacy",
@@ -431,17 +441,17 @@ end = [
   "keyboard_layout",
   "separator",
   "network",
+  "separator",
   "volume",
   "brightness",
-  "separator",
-  "cpu",
-  "ram",
-  "temp",
-  "separator",
   "battery",
+  "separator",
   "icefish/phone-connect:bar",
+  "separator",
   "alexander/screen-toolkit:widget",
+  "separator",
   "session",
+  "separator",
   "hy4ri/herdr:bar",
 ]
 
