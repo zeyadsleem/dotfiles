@@ -184,6 +184,9 @@ zstyle ':fzf-tab:*' continuous-trigger '/'
 # zstyle can silently take Tab away from cycling.
 zstyle ':fzf-tab:*' fzf-bindings 'tab:down,btab:up'
 zstyle ':fzf-tab:*' fzf-flags --height=80% --layout=reverse --border --cycle
+# Keep `cd` completion in zsh's order: local paths first, zoxide matches after.
+zstyle ':fzf-tab:complete:cd:*' fzf-flags \
+  --height=80% --layout=reverse --border --cycle --no-sort
 
 zstyle ':fzf-tab:complete:cd:*' fzf-preview \
   'realpath=${realpath/#\~/$HOME}; eza -1 --color=always --icons "$realpath" 2>/dev/null || ls -la --color=always "$realpath" 2>/dev/null'
@@ -355,31 +358,34 @@ fi
 if command -v zoxide >/dev/null 2>&1; then
   eval "$(zoxide init zsh)"
 
-  # `cd ara<TAB>` completes from the zoxide database; path-like input keeps normal completion
+  # `cd ara<TAB>` shows local directories from the current path first, then
+  # zoxide matches; path-like input keeps normal completion.
   __cd_zoxide_complete() {
     local prefix=${(Q)words[CURRENT]}
 
+    _cd
+
     if [[ -z $prefix || $prefix == [-+.~]* || $prefix == */* ]]; then
-      _cd
       return
     fi
 
     local -a matches display
     matches=(${(f)"$(zoxide query --list -- "$prefix" 2>/dev/null)"})
-    if (( ! $#matches )); then
-      _cd
-      return
-    fi
+    (( $#matches )) || return
 
     local dir
     for dir in $matches; do
+      # Skip zoxide entries already offered by local directory completion.
+      if [[ ${dir:h} == $PWD && ${dir:t} == $prefix* ]]; then
+        continue
+      fi
       if [[ $dir == $HOME/* ]]; then
         display+=("~/${(q)${dir#$HOME/}}")
       else
         display+=("${(q)dir}")
       fi
     done
-    compadd -U -Q -- $display
+    (( $#display )) && compadd -U -Q -J zoxide -X zoxide -- $display
   }
   compdef __cd_zoxide_complete cd
 fi
