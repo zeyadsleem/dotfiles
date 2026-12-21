@@ -272,6 +272,10 @@ window-rule {
     }
 }
 window-rule {
+    match app-id=r#"^chrome-hnpfjngllnobngcgfapefoaidbinmjnm-Default$"#
+    open-maximized-to-edges true
+}
+window-rule {
     match app-id=r#"^dev\.noctalia\.Noctalia$"#
     open-floating true
     default-column-width { fixed 1080; }
