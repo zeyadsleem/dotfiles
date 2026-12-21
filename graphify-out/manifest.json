@@ -280,5 +280,41 @@
     "seen": 1797597114.4134245,
     "ast_hash": "988d01035c680ac27590e34447d75c6c",
     "semantic_hash": "988d01035c680ac27590e34447d75c6c"
+  },
+  ".config/noctalia/icons/dark.txt": {
+    "mtime": 1794597406.0773153,
+    "seen": 1797870341.2678099,
+    "ast_hash": "7d58b03e1c47de553d48c8ec23c55f9a",
+    "semantic_hash": ""
+  },
+  ".config/noctalia/icons/light.txt": {
+    "mtime": 1794597151.0994382,
+    "seen": 1797870341.2678134,
+    "ast_hash": "594eaf79d46c234aa78605c0c49234bb",
+    "semantic_hash": ""
+  },
+  ".config/yazi/flavors/rose-pine/README.md": {
+    "mtime": 1768323801.0182445,
+    "seen": 1797870341.2678158,
+    "ast_hash": "5cc5f8b602b8cc9a0fff5a9f068815b3",
+    "semantic_hash": ""
+  },
+  ".config/yazi/plugins/full-border.yazi/README.md": {
+    "mtime": 1789831557.4747093,
+    "seen": 1797870341.2678232,
+    "ast_hash": "4c1d6fce1bb7958b96fd7714eb5871d0",
+    "semantic_hash": ""
+  },
+  ".config/yazi/plugins/smart-paste.yazi/README.md": {
+    "mtime": 1789831557.5492218,
+    "seen": 1797870341.2678323,
+    "ast_hash": "5f2cda096f9aeb35a7123b402689f6ff",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1797602576.0938046,
+    "seen": 1797870341.2678366,
+    "ast_hash": "1ce4047cfd14fef51e50e53d4d265430",
+    "semantic_hash": ""
   }
 }

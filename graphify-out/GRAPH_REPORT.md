@@ -1,12 +1,20 @@
-# Graph Report - dotfiles  (2026-12-18)
+# Graph Report - dotfiles  (2026-12-21)
 
 ## Corpus Check
-- Corpus is ~13,523 words - fits in a single context window. You may not need a graph.
+- 49 files · ~13,655 words
+- Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 73 file(s) not represented in the graph (top: (none) 20, .toml 12, .nix 11)
+- WARNING: 73 of 126 files seen (58%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 115 nodes · 99 edges · 39 communities (7 shown, 32 thin omitted)
-- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 14 edges (avg confidence: 0.99)
+- 134 nodes · 114 edges · 43 communities (10 shown, 33 thin omitted)
+- Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 14 edges (avg confidence: 0.99)
 - Token cost: 16,018 input · 1,851 output
+
+## Graph Freshness
+- Built from commit: `0d88757d`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Yazi fuzzy-finder plugin
@@ -28,18 +36,22 @@
 - Yazi piper docs
 - Yazi smart-enter docs
 - Yazi toggle-pane docs
+- Usage
+- full-border.yazi
+- smart-paste.yazi
+- AGENTS.md
 
 ## God Nodes (most connected - your core abstractions)
 1. `bootstrap.sh script` - 6 edges
 2. `fetch()` - 5 edges
-3. `M:entry()` - 3 edges
-4. `M:peek()` - 3 edges
-5. `entry()` - 3 edges
-6. `nix/home.nix` - 3 edges
-7. `konsole-palette.sh script` - 2 edges
-8. `rgb()` - 2 edges
-9. `hl()` - 2 edges
-10. `apply()` - 2 edges
+3. `Usage` - 4 edges
+4. `full-border.yazi` - 4 edges
+5. `smart-paste.yazi` - 4 edges
+6. `M:entry()` - 3 edges
+7. `M:peek()` - 3 edges
+8. `entry()` - 3 edges
+9. `nix/home.nix` - 3 edges
+10. `fail()` - 2 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `bootstrap.sh script` --calls--> `apply-screen-toolkit-patch.sh script`  [EXTRACTED]
@@ -53,11 +65,11 @@
 - None detected.
 
 ## Hyperedges (group relationships)
+- **Yazi Plugin Ecosystem** — yazi_plugins_fg, yazi_plugins_fr, yazi_plugins_git, yazi_plugins_piper, yazi_plugins_smart_enter, yazi_plugins_toggle_pane [INFERRED 0.80]
 - **Desktop Environment Stack** — niri, noctalia, herdr [INFERRED 1.00]
 - **Nix Configuration Flow** — flake_nix, nix_home_nix, nix_modules_packages_nix, nix_modules_dotfiles_nix [INFERRED 1.00]
-- **Yazi Plugin Ecosystem** — yazi_plugins_fg, yazi_plugins_fr, yazi_plugins_git, yazi_plugins_piper, yazi_plugins_smart_enter, yazi_plugins_toggle_pane [INFERRED 0.80]
 
-## Communities (39 total, 32 thin omitted)
+## Communities (43 total, 33 thin omitted)
 
 ### Community 0 - "Yazi fuzzy-finder plugin"
 Cohesion: 0.19
@@ -87,13 +99,25 @@ Nodes (3): entry(), eq(), get()
 Cohesion: 0.67
 Nodes (3): colors, rgb(), konsole-palette.sh script
 
+### Community 39 - "Usage"
+Cohesion: 0.33
+Nodes (5): Gallery, Step 1: Install the Flavor, Step 2: Configure theme.toml, Step 3: Add Icon Colors (Optional), Usage
+
+### Community 40 - "full-border.yazi"
+Cohesion: 0.40
+Nodes (4): full-border.yazi, Installation, License, Usage
+
+### Community 41 - "smart-paste.yazi"
+Cohesion: 0.40
+Nodes (4): Installation, License, smart-paste.yazi, Usage
+
 ## Knowledge Gaps
-- **16 isolated node(s):** `colors`, `colors`, `PATH`, `flake.nix`, `nix/modules/packages.nix` (+11 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 67 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **32 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **16 isolated node(s):** `PATH`, `colors`, `colors`, `flake.nix`, `nix/modules/dotfiles.nix` (+11 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 81 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **33 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **What connects `colors`, `colors`, `PATH` to the rest of the system?**
+- **What connects `PATH`, `colors`, `colors` to the rest of the system?**
   _16 weakly-connected nodes found - possible documentation gaps or missing edges._
