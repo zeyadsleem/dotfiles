@@ -13,6 +13,13 @@
       source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/.config/niri/config.kdl";
     };
 
+    # Niri's touchpad gesture distances are compile-time constants upstream.
+    # system/build-niri-patched.sh builds the 50%-lighter copy; this drop-in
+    # makes the user niri.service run it instead of /usr/bin/niri.
+    ".config/systemd/user/niri.service.d/10-patched-gestures.conf" = {
+      source = config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/.config/systemd/user/niri.service.d/10-patched-gestures.conf";
+    };
+
     # Noctalia owns the shell layer. Keep config.toml linked per-file: the real
     # ~/.config/noctalia directory also holds runtime palettes and templates.
     ".config/noctalia/config.toml" = {

@@ -122,5 +122,9 @@ log "activating Home Manager"
 log "patching the screen-toolkit panel"
 ./system/apply-screen-toolkit-patch.sh
 
+# 7. Niri gesture sensitivity patch -----------------------------------------
+log "building niri with lighter three-finger gestures"
+./system/build-niri-patched.sh
+
 log "done"
 echo "Log out and back in (or reboot) so greetd and the session pick up the changes."

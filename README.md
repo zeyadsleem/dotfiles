@@ -41,6 +41,12 @@ Noctalia reads `~/.config/noctalia/config.toml`. Changes made in its GUI or
 through `noctalia msg` are written to `~/.local/state/noctalia/settings.toml`
 and override the repo config — check that file when a change does not stick.
 
+Arabic launcher search (e.g. `كروم`, `متصفح`, `تليجرام`, `حاسبة`) comes from
+`~/.local/bin/noctalia-arabic-aliases`, which `install.sh` runs after the
+switch. It adds `Name[ar]`/alias fields to desktop entries in
+`~/.local/share/applications` while keeping the UI in English. Edit the
+mapping in the script and re-run it after installing apps.
+
 ### Login
 
 The greeter is **Noctalia Greeter** running on [greetd](https://docs.noctalia.dev/greeter/),

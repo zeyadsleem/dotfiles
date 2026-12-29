@@ -46,6 +46,9 @@ export PATH="/nix/var/nix/profiles/default/bin:$PATH"
 nix run .#home-manager -- switch --flake '.#zeyad'
 export PATH="$PREV_NIX_PATH"
 
+# 3b. Arabic search aliases for Noctalia's application launcher
+"$DOTFILES/.local/bin/noctalia-arabic-aliases"
+
 # 4. check key dependencies
 echo "==> checking dependencies..."
 missing=()

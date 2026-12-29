@@ -1,8 +1,8 @@
 # system/
 
 Everything Home Manager cannot own: the pacman package set, the `/etc` files
-that differ from a stock install, the enabled systemd units, and the one
-runtime patch applied to a Noctalia plugin.
+that differ from a stock install, the enabled systemd units, and the runtime
+patches applied to a Noctalia plugin and to Niri's gesture distances.
 
 `../bootstrap.sh` applies all of it, idempotently, on a fresh machine.
 
@@ -13,6 +13,8 @@ runtime patch applied to a Noctalia plugin.
 | `services.txt` | systemd units to `enable --now`, as `<system\|user> <unit>`. |
 | `noctalia/screen-toolkit.patch` | Panel layout patch for the Screen Toolkit plugin. |
 | `apply-screen-toolkit-patch.sh` | Applies that patch to Noctalia's materialized plugin copy. |
+| `niri/gesture-sensitivity.patch` | Halves the three-finger touchpad swipe distances in niri 26.04. |
+| `build-niri-patched.sh` | Builds the patched niri into `~/.local/opt/niri-patched/`. |
 
 ## Why a package list instead of Ansible
 
@@ -40,6 +42,8 @@ result without a Python runtime, an inventory, or a YAML layer.
 - **Shell plugins.** The zsh plugins and powerlevel10k are Home Manager
   symlinks into the Nix store, pinned by `flake.lock`.
 - **The screen-toolkit panel size.** Via the patch script.
+- **The three-finger gesture distance.** Via the patched niri binary and the
+  `niri.service` user drop-in.
 
 ## What is not covered
 
@@ -84,3 +88,21 @@ layout numbers:
 `auto_update` is `"none"` in `~/.config/noctalia/config.toml`, so the plugin
 does not update itself. If you reinstall or update it, materialization
 overwrites the patch — re-run `system/apply-screen-toolkit-patch.sh`.
+
+## The niri gesture patch
+
+Niri 26.04 hardcodes the touchpad swipe distances, so a config change cannot
+make three-finger gestures lighter. `system/niri/gesture-sensitivity.patch`
+halves both constants:
+
+| Gesture | Upstream | Here |
+|---|---|---|
+| Horizontal swipe (columns / tabs) | 1200 | 600 |
+| Vertical swipe (workspaces) | 300 | 150 |
+
+`system/build-niri-patched.sh` downloads niri v26.04, applies the patch, builds
+it into `~/.local/opt/niri-patched/niri`, and records a stamp keyed on the patch
+hash (subsequent runs are a no-op). The tracked drop-in
+`.config/systemd/user/niri.service.d/10-patched-gestures.conf` runs that binary
+for `niri.service`; log out and back in to pick it up. The pacman `niri`
+package stays installed for `niri-session`, resources, and `niri msg`.

@@ -34,6 +34,7 @@ x-scheme-handler/tonsite=org.telegram.desktop.desktop
 x-scheme-handler/ton=org.telegram.desktop.desktop
 application/zip=extract-zip.desktop
 application/x-zip-compressed=extract-zip.desktop
+x-scheme-handler/t3code=com.t3tools.T3Code.desktop
 
 [Added Associations]
 x-scheme-handler/http=helium.desktop;

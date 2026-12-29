@@ -1,0 +1,22 @@
+--- a/src/layout/monitor.rs
++++ b/src/layout/monitor.rs
+@@ -33,7 +33,7 @@
+ };
+ 
+ /// Amount of touchpad movement to scroll the height of one workspace.
+-const WORKSPACE_GESTURE_MOVEMENT: f64 = 300.;
++const WORKSPACE_GESTURE_MOVEMENT: f64 = 150.;
+ 
+ const WORKSPACE_GESTURE_RUBBER_BAND: RubberBand = RubberBand {
+     stiffness: 0.5,
+--- a/src/layout/scrolling.rs
++++ b/src/layout/scrolling.rs
+@@ -28,7 +28,7 @@
+ use crate::window::ResolvedWindowRules;
+ 
+ /// Amount of touchpad movement to scroll the view for the width of one working area.
+-const VIEW_GESTURE_WORKING_AREA_MOVEMENT: f64 = 1200.;
++const VIEW_GESTURE_WORKING_AREA_MOVEMENT: f64 = 600.;
+ 
+ /// A scrollable-tiling space for windows.
+ #[derive(Debug)]
